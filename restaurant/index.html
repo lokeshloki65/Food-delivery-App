@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FF6B35">
+  <title>Restaurant Partner Dashboard</title>
+  
+  <link rel="stylesheet" href="../shared/css/global.css">
+  <link rel="stylesheet" href="css/restaurant.css">
+  
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+  
+  <!-- Auth Screen -->
+  <div id="auth-screen" class="screen active">
+    <div class="auth-container">
+      <h1>🏪 Restaurant Partner</h1>
+      <p>Manage your restaurant orders</p>
+      
+      <div class="input-group">
+        <label class="input-label">Email</label>
+        <input type="email" id="restaurant-email" class="input-field">
+      </div>
+      
+      <div class="input-group">
+        <label class="input-label">Password</label>
+        <input type="password" id="restaurant-password" class="input-field">
+      </div>
+      
+      <button id="restaurant-login-btn" class="btn btn-primary btn-block">Login</button>
+    </div>
+  </div>
+  
+  <!-- Dashboard -->
+  <div id="dashboard-screen" class="screen">
+    <header class="dashboard-header">
+      <h1>📊 Dashboard</h1>
+      <div class="header-actions">
+        <button id="toggle-availability-btn" class="btn btn-secondary">
+          <span id="availability-status">Go Online</span>
+        </button>
+        <button id="logout-btn" class="icon-btn">🚪</button>
+      </div>
+    </header>
+    
+    <main class="dashboard-main">
+      
+      <!-- Stats Cards -->
+      <section class="stats-section">
+        <div class="stat-card">
+          <h3>Today's Orders</h3>
+          <p class="stat-value" id="today-orders">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Revenue</h3>
+          <p class="stat-value" id="today-revenue">₹0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Active Orders</h3>
+          <p class="stat-value" id="active-orders">0</p>
+        </div>
+      </section>
+      
+      <!-- Pending Orders -->
+      <section class="orders-section">
+        <h2>📬 Incoming Orders</h2>
+        <div id="pending-orders-container"></div>
+      </section>
+      
+      <!-- Active Orders -->
+      <section class="orders-section">
+        <h2>👨‍🍳 Preparing</h2>
+        <div id="active-orders-container"></div>
+      </section>
+      
+      <!-- Menu Management -->
+      <section class="menu-section">
+        <div class="section-header">
+          <h2>🍽️ Menu</h2>
+          <button id="add-menu-item-btn" class="btn btn-primary">Add Item</button>
+        </div>
+        <div id="menu-items-container"></div>
+      </section>
+      
+    </main>
+    
+    <!-- Notification Sound -->
+    <audio id="order-notification-sound" preload="auto">
+      <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBCxzvejVgjMGHm7A7+OZSA0PVqzn77BdGAg+lvLsvHUpBSh4yO/aizsIGGS36+qhUhELTKXh8bllHAU2jdXuy4AyBSF0wPHekUcLEla05fK0aB4GQJXc8sFuJAQmeMLu2Ys/CBhku+zsn1AQDFG" type="audio/wav">
+    </audio>
+    
+  </div>
+  
+  <script src="../shared/js/firebase-config.js"></script>
+  <script src="../shared/js/utils.js"></script>
+  <script src="js/restaurant.js"></script>
+  
+</body>
+</html>

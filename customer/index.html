@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#FF6B35">
+  <meta name="description" content="Order food from your favorite restaurants">
+  
+  <title>FoodExpress - Order Food Online</title>
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="../manifest.json">
+  
+  <!-- Icons -->
+  <link rel="apple-touch-icon" href="../assets/icon-192x192.png">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../shared/css/global.css">
+  <link rel="stylesheet" href="css/customer.css">
+  
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+  
+  <!-- Auth Screen -->
+  <div id="auth-screen" class="screen active">
+    <div class="auth-container">
+      <div class="auth-header">
+        <h1>🍔 FoodExpress</h1>
+        <p>Your favorite food, delivered fast</p>
+      </div>
+      
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="phone">Phone</button>
+        <button class="auth-tab" data-tab="social">Social</button>
+      </div>
+      
+      <!-- Phone Auth -->
+      <div id="phone-auth" class="auth-panel active">
+        <div class="input-group">
+          <label class="input-label">Phone Number</label>
+          <div class="phone-input">
+            <span class="country-code">+91</span>
+            <input type="tel" id="phone-number" class="input-field" placeholder="9876543210" maxlength="10">
+          </div>
+        </div>
+        
+        <div id="recaptcha-container"></div>
+        
+        <button id="send-otp-btn" class="btn btn-primary btn-block">Send OTP</button>
+        
+        <div id="otp-section" class="hidden">
+          <div class="input-group">
+            <label class="input-label">Enter OTP</label>
+            <input type="text" id="otp-code" class="input-field" placeholder="123456" maxlength="6">
+          </div>
+          <button id="verify-otp-btn" class="btn btn-primary btn-block">Verify OTP</button>
+        </div>
+      </div>
+      
+      <!-- Social Auth -->
+      <div id="social-auth" class="auth-panel">
+        <button id="google-login-btn" class="btn btn-social btn-google">
+          <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><path d="M17.6 9.2l-.1-1.8H9v3.4h4.8C13.6 12 13 13 12 13.6v2.2h3a8.8 8.8 0 0 0 2.6-6.6z" fill="#4285F4"/><path d="M9 18c2.4 0 4.5-.8 6-2.2l-3-2.2a5.4 5.4 0 0 1-8-2.9H1V13a9 9 0 0 0 8 5z" fill="#34A853"/><path d="M4 10.7a5.4 5.4 0 0 1 0-3.4V5H1a9 9 0 0 0 0 8l3-2.3z" fill="#FBBC05"/><path d="M9 3.6c1.3 0 2.5.4 3.4 1.3L15 2.3A9 9 0 0 0 1 5l3 2.4a5.4 5.4 0 0 1 5-3.7z" fill="#EA4335"/></g></svg>
+          Continue with Google
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Main App Screen -->
+  <div id="main-screen" class="screen">
+    
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="location-selector">
+          <span class="location-icon">📍</span>
+          <div class="location-text">
+            <span class="location-label">Deliver to</span>
+            <span class="location-address" id="user-location">Detecting location...</span>
+          </div>
+          <span class="dropdown-icon">▼</span>
+        </div>
+        
+        <div class="header-actions">
+          <button class="icon-btn" id="notifications-btn">
+            <span class="notification-badge">3</span>
+            🔔
+          </button>
+          <button class="icon-btn" id="profile-btn">👤</button>
+        </div>
+      </div>
+      
+      <!-- Search Bar -->
+      <div class="search-container">
+        <input type="text" id="search-input" class="search-input" placeholder="Search for food, restaurants...">
+        <button class="search-btn">🔍</button>
+      </div>
+      
+      <!-- Mood Filters -->
+      <div class="mood-filters">
+        <button class="mood-chip active" data-mood="all">All</button>
+        <button class="mood-chip" data-mood="spicy">🌶️ Spicy</button>
+        <button class="mood-chip" data-mood="comfort">🍕 Comfort</button>
+        <button class="mood-chip" data-mood="healthy">🥗 Healthy</button>
+        <button class="mood-chip" data-mood="dessert">🍰 Dessert</button>
+      </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="app-main">
+      
+      <!-- Greeting Banner -->
+      <div class="greeting-banner">
+        <h2 id="greeting-text"></h2>
+        <p id="greeting-suggestion"></p>
+      </div>
+      
+      <!-- Instagram-style Stories -->
+      <section class="stories-section">
+        <h3 class="section-title">Featured Today</h3>
+        <div class="stories-container" id="stories-container">
+          <!-- Stories will be loaded here -->
+        </div>
+      </section>
+      
+      <!-- Restaurants Grid -->
+      <section class="restaurants-section">
+        <div class="section-header">
+          <h3 class="section-title">Restaurants Near You</h3>
+          <button class="view-all-btn">View All</button>
+        </div>
+        <div class="restaurants-grid" id="restaurants-grid">
+          <!-- Restaurants will be loaded here -->
+        </div>
+      </section>
+      
+      <!-- Quick Categories -->
+      <section class="categories-section">
+        <h3 class="section-title">What's on your mind?</h3>
+        <div class="categories-scroll" id="categories-scroll">
+          <!-- Categories will be loaded here -->
+        </div>
+      </section>
+      
+    </main>
+    
+    <!-- Floating Cart Button -->
+    <button id="cart-btn" class="floating-cart-btn hidden">
+      <span class="cart-icon">🛒</span>
+      <span class="cart-count">0</span>
+      <span class="cart-text">View Cart</span>
+      <span class="cart-total">₹0</span>
+    </button>
+    
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-page="home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item" data-page="search">
+        <span class="nav-icon">🔍</span>
+        <span class="nav-label">Search</span>
+      </button>
+      <button class="nav-item" data-page="orders">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label">Orders</span>
+      </button>
+      <button class="nav-item" data-page="account">
+        <span class="nav-icon">👤</span>
+        <span class="nav-label">Account</span>
+      </button>
+    </nav>
+    
+  </div>
+  
+  <!-- Restaurant Detail Modal -->
+  <div id="restaurant-modal" class="modal">
+    <div class="modal-content restaurant-modal-content">
+      <button class="modal-close" id="close-restaurant-modal">✕</button>
+      
+      <div class="restaurant-header" id="restaurant-header">
+        <!-- Restaurant info will be loaded here -->
+      </div>
+      
+      <div class="menu-container" id="menu-container">
+        <!-- Menu items will be loaded here -->
+      </div>
+    </div>
+  </div>
+  
+  <!-- Cart Modal -->
+  <div id="cart-modal" class="modal">
+    <div class="modal-content cart-modal-content">
+      <button class="modal-close" id="close-cart-modal">✕</button>
+      
+      <h2>Your Cart</h2>
+      
+      <div id="cart-items-container">
+        <!-- Cart items will be loaded here -->
+      </div>
+      
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">₹0</span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery Fee</span>
+          <span id="cart-delivery-fee">₹0</span>
+        </div>
+        <div class="summary-row">
+          <span>Taxes</span>
+          <span id="cart-taxes">₹0</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="cart-total">₹0</span>
+        </div>
+      </div>
+      
+      <button id="checkout-btn" class="btn btn-primary btn-block">Proceed to Checkout</button>
+    </div>
+  </div>
+  
+  <!-- Order Tracking Modal -->
+  <div id="tracking-modal" class="modal">
+    <div class="modal-content tracking-modal-content">
+      <button class="modal-close" id="close-tracking-modal">✕</button>
+      
+      <h2>Track Your Order</h2>
+      
+      <div class="tracking-timeline" id="tracking-timeline">
+      </div>
+      
+      <div id="tracking-map" class="tracking-map">
+      </div>
+      
+      <div class="rider-info" id="rider-info">
+      </div>
+    </div>
+  </div>
+  
+  <script src="../shared/js/firebase-config.js"></script>
+  <script src="../shared/js/utils.js"></script>
+  <script src="js/customer.js"></script>
+  
+</body>
+</html>
